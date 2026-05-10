@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0a0a0f">
+<title>FinBot</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #13131a;
+    --surface2: #1c1c26;
+    --border: #2a2a38;
+    --accent: #7c6af7;
+    --accent2: #f76a8a;
+    --accent3: #6af7c8;
+    --text: #e8e8f0;
+    --muted: #6b6b80;
+    --success: #6af7c8;
+    --warning: #f7c46a;
+    --danger: #f76a8a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    min-height: 100dvh;
+    overflow-x: hidden;
+  }
+
+  /* ── Layout ── */
+  .app { display: flex; flex-direction: column; min-height: 100dvh; }
+
+  header {
+    padding: 20px 20px 0;
+    position: relative;
+  }
+
+  .header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+  }
+
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 22px;
+    letter-spacing: -0.5px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .month-badge {
+    font-size: 11px;
+    color: var(--muted);
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    padding: 4px 10px;
+    border-radius: 20px;
+    cursor: pointer;
+  }
+
+  /* ── Total card ── */
+  .total-card {
+    background: linear-gradient(135deg, #1a1630 0%, #1a1425 100%);
+    border: 1px solid #2d2550;
+    border-radius: 20px;
+    padding: 24px;
+    margin: 0 20px 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .total-card::before {
+    content: '';
+    position: absolute;
+    top: -40px; right: -40px;
+    width: 120px; height: 120px;
+    background: radial-gradient(circle, rgba(124,106,247,0.2) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+
+  .total-label {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 8px;
+  }
+
+  .total-value {
+    font-family: 'Syne', sans-serif;
+    font-size: 36px;
+    font-weight: 800;
+    color: var(--text);
+    letter-spacing: -1px;
+    line-height: 1;
+  }
+
+  .total-value span {
+    font-size: 18px;
+    color: var(--muted);
+    font-weight: 400;
+  }
+
+  .total-sub {
+    margin-top: 12px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .total-sub b { color: var(--accent3); }
+
+  /* ── Nav tabs ── */
+  .nav {
+    display: flex;
+    gap: 4px;
+    padding: 0 20px;
+    margin-bottom: 20px;
+  }
+
+  .nav-btn {
+    flex: 1;
+    padding: 10px 4px;
+    border: none;
+    background: var(--surface);
+    color: var(--muted);
+    border-radius: 12px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: 1px solid transparent;
+  }
+
+  .nav-btn.active {
+    background: var(--surface2);
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+
+  /* ── Sections ── */
+  .section { display: none; padding: 0 20px; flex: 1; }
+  .section.active { display: block; }
+
+  /* ── Input rápido ── */
+  .quick-input {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+
+  .quick-input-label {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .input-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .input-value {
+    flex: 1;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    width: 100%;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .input-value:focus { border-color: var(--accent); }
+  .input-value::placeholder { color: var(--muted); font-size: 18px; }
+
+  .input-desc {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    width: 100%;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .input-desc:focus { border-color: var(--accent); }
+  .input-desc::placeholder { color: var(--muted); }
+
+  /* ── Categorias ── */
+  .cats {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+
+  .cat-btn {
+    padding: 6px 12px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+
+  .cat-btn.selected {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: white;
+  }
+
+  /* ── Botão adicionar ── */
+  .btn-add {
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(135deg, var(--accent), #5c4de0);
+    border: none;
+    border-radius: 12px;
+    color: white;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.5px;
+  }
+
+  .btn-add:active { transform: scale(0.98); opacity: 0.9; }
+
+  /* ── Toast ── */
+  .toast {
+    position: fixed;
+    bottom: 100px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--surface2);
+    border: 1px solid var(--success);
+    color: var(--success);
+    padding: 10px 20px;
+    border-radius: 20px;
+    font-size: 13px;
+    opacity: 0;
+    transition: all 0.3s;
+    z-index: 100;
+    white-space: nowrap;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* ── Lista de gastos ── */
+  .gastos-list { display: flex; flex-direction: column; gap: 8px; }
+
+  .gasto-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    animation: fadeIn 0.2s ease;
+  }
+
+  @keyframes fadeIn {
+< truncated lines 295-488 >
+
+    <!-- Últimos 5 -->
+    <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;">Recentes</div>
+    <div class="gastos-list" id="recentList"></div>
+    <div class="bottom-pad"></div>
+  </div>
+
+  <!-- ABA: GASTOS -->
+  <div class="section" id="tab-gastos">
+    <div class="filter-row" id="filterRow"></div>
+    <div class="gastos-list" id="gastosList"></div>
+    <div class="bottom-pad"></div>
+  </div>
+
+  <!-- ABA: RESUMO -->
+  <div class="section" id="tab-resumo">
+    <div class="resumo-grid" id="resumoGrid"></div>
+    <div class="bottom-pad"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── Dados ──────────────────────────────────────────────────────────────────────
+const CATS = [
+  { nome: 'Alimentação', emoji: '🍽️' },
+  { nome: 'Transporte',  emoji: '🚗' },
+  { nome: 'Moradia',     emoji: '🏠' },
+  { nome: 'Saúde',       emoji: '💊' },
+  { nome: 'Lazer',       emoji: '🎉' },
+  { nome: 'Educação',    emoji: '📚' },
+  { nome: 'Vestuário',   emoji: '👕' },
+  { nome: 'Outros',      emoji: '📦' },
+];
+
+function catInfo(nome) {
+  return CATS.find(c => c.nome === nome) || { nome, emoji: '📦' };
+}
+
+let gastos = JSON.parse(localStorage.getItem('finbot_gastos') || '[]');
+let catSelecionada = 'Alimentação';
+let mesAtivo = new Date().toISOString().slice(0, 7); // "2026-05"
+let filtroAtivo = 'Todos';
+
+function salvar() {
+  localStorage.setItem('finbot_gastos', JSON.stringify(gastos));
+}
+
+// ── Mês ────────────────────────────────────────────────────────────────────────
+const MESES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+
+function formatarMes(ym) {
+  const [y, m] = ym.split('-');
+  return `${MESES[parseInt(m)-1]}/${y}`;
+}
+
+function cycleMonth() {
+  const todos = [...new Set(gastos.map(g => g.data.slice(0,7)))].sort();
+  const atual = new Date().toISOString().slice(0,7);
+  if (!todos.includes(atual)) todos.push(atual);
+  todos.sort();
+  const idx = todos.indexOf(mesAtivo);
+  mesAtivo = todos[(idx + 1) % todos.length];
+  renderAll();
+}
+
+// ── Tabs ───────────────────────────────────────────────────────────────────────
+function switchTab(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  event.target.classList.add('active');
+  renderAll();
+}
+
+// ── Categorias (botões) ────────────────────────────────────────────────────────
+function renderCats() {
+  const el = document.getElementById('catList');
+  el.innerHTML = CATS.map(c => `
+    <button class="cat-btn ${c.nome === catSelecionada ? 'selected' : ''}"
+      onclick="selecionarCat('${c.nome}')">
+      ${c.emoji} ${c.nome}
+    </button>
+  `).join('');
+}
+
+function selecionarCat(nome) {
+  catSelecionada = nome;
+  renderCats();
+}
+
+// ── Adicionar gasto ────────────────────────────────────────────────────────────
+function adicionarGasto() {
+  const valorEl = document.getElementById('inputValor');
+  const descEl  = document.getElementById('inputDesc');
+  const valor   = parseFloat(valorEl.value);
+
+  if (!valor || valor <= 0) {
+    shake(valorEl);
+    return;
+  }
+
+  const hoje = new Date();
+  const data = hoje.toISOString().slice(0, 10);
+
+  gastos.push({
+    id: Date.now(),
+    valor,
+    categoria: catSelecionada,
+    descricao: descEl.value.trim() || catSelecionada,
+    data,
+  });
+
+  salvar();
+  valorEl.value = '';
+  descEl.value  = '';
+  mesAtivo = data.slice(0,7);
+
+  showToast(`✅ R$ ${valor.toFixed(2)} registrado!`);
+  renderAll();
+}
+
+function shake(el) {
+  el.style.borderColor = 'var(--danger)';
+  el.style.animation = 'none';
+  setTimeout(() => {
+    el.style.borderColor = '';
+    el.focus();
+  }, 500);
+}
+
+// ── Toast ──────────────────────────────────────────────────────────────────────
+let toastTimer;
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+}
+
+// ── Deletar ────────────────────────────────────────────────────────────────────
+function deletar(id) {
+  gastos = gastos.filter(g => g.id !== id);
+  salvar();
+  renderAll();
+  showToast('🗑️ Gasto removido');
+}
+
+// ── Render: header ─────────────────────────────────────────────────────────────
+function renderHeader() {
+  document.getElementById('monthBadge').textContent = '▸ ' + formatarMes(mesAtivo);
+
+  const doMes = gastos.filter(g => g.data.startsWith(mesAtivo));
+  const total  = doMes.reduce((s, g) => s + g.valor, 0);
+
+  const hoje   = new Date().toISOString().slice(0,10);
+  const deHoje = doMes.filter(g => g.data === hoje).reduce((s,g) => s + g.valor, 0);
+
+  document.getElementById('totalMes').textContent  = total.toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2});
+  document.getElementById('qtdGastos').textContent = doMes.length;
+  document.getElementById('totalHoje').textContent = 'R$ ' + deHoje.toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2});
+}
+
+// ── Render: recentes ───────────────────────────────────────────────────────────
+function renderRecentes() {
+  const el = document.getElementById('recentList');
+  const recentes = [...gastos].reverse().slice(0, 5);
+
+  if (!recentes.length) {
+    el.innerHTML = `<div class="empty"><div class="empty-icon">💸</div><div class="empty-text">Nenhum gasto ainda.<br>Registre o primeiro acima!</div></div>`;
+    return;
+  }
+
+  el.innerHTML = recentes.map(g => itemHTML(g)).join('');
+}
+
+// ── Render: lista completa ─────────────────────────────────────────────────────
+function renderFiltros() {
+  const el = document.getElementById('filterRow');
+  const cats = ['Todos', ...CATS.map(c => c.nome)];
+  el.innerHTML = cats.map(c => `
+    <button class="filter-btn ${c === filtroAtivo ? 'active' : ''}"
+      onclick="setFiltro('${c}')">
+      ${c === 'Todos' ? '🗂️ Todos' : catInfo(c).emoji + ' ' + c}
+    </button>
+  `).join('');
+}
+
+function setFiltro(cat) {
+  filtroAtivo = cat;
+  renderFiltros();
+  renderLista();
+}
+
+function renderLista() {
+  const el = document.getElementById('gastosList');
+  let lista = gastos.filter(g => g.data.startsWith(mesAtivo));
+
+  if (filtroAtivo !== 'Todos') {
+    lista = lista.filter(g => g.categoria === filtroAtivo);
+  }
+
+  lista = [...lista].reverse();
+
+  if (!lista.length) {
+    el.innerHTML = `<div class="empty"><div class="empty-icon">🔍</div><div class="empty-text">Nenhum gasto encontrado<br>para este filtro.</div></div>`;
+    return;
+  }
+
+  el.innerHTML = lista.map(g => itemHTML(g)).join('');
+}
+
+// ── Render: resumo ─────────────────────────────────────────────────────────────
+function renderResumo() {
+  const el = document.getElementById('resumoGrid');
+  const doMes = gastos.filter(g => g.data.startsWith(mesAtivo));
+
+  if (!doMes.length) {
+    el.innerHTML = `<div class="empty"><div class="empty-icon">📊</div><div class="empty-text">Nenhum dado para<br>${formatarMes(mesAtivo)} ainda.</div></div>`;
+    return;
+  }
+
+  const cats = {};
+  let total = 0;
+  for (const g of doMes) {
+    cats[g.categoria] = (cats[g.categoria] || 0) + g.valor;
+    total += g.valor;
+  }
+
+  const sorted = Object.entries(cats).sort((a, b) => b[1] - a[1]);
+
+  el.innerHTML = sorted.map(([nome, val]) => {
+    const pct = total > 0 ? (val / total * 100) : 0;
+    const info = catInfo(nome);
+    return `
+      <div class="resumo-cat">
+        <div class="resumo-cat-header">
+          <div class="resumo-cat-name">
+            <span>${info.emoji}</span>
+            <span>${nome}</span>
+          </div>
+          <div class="resumo-cat-valor">R$ ${val.toLocaleString('pt-BR', {minimumFractionDigits:2,maximumFractionDigits:2})}</div>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" style="width:${pct}%"></div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+// ── Item HTML ──────────────────────────────────────────────────────────────────
+function itemHTML(g) {
+  const info = catInfo(g.categoria);
+  const dataFmt = new Date(g.data + 'T12:00:00').toLocaleDateString('pt-BR', {day:'2-digit',month:'2-digit'});
+  return `
+    <div class="gasto-item">
+      <div class="gasto-emoji">${info.emoji}</div>
+      <div class="gasto-info">
+        <div class="gasto-desc">${g.descricao}</div>
+        <div class="gasto-meta">${info.nome} · ${dataFmt}</div>
+      </div>
+      <div class="gasto-valor">R$ ${g.valor.toLocaleString('pt-BR', {minimumFractionDigits:2,maximumFractionDigits:2})}</div>
+      <button class="gasto-delete" onclick="deletar(${g.id})">✕</button>
+    </div>
+  `;
+}
+
+// ── Render all ─────────────────────────────────────────────────────────────────
+function renderAll() {
+  renderHeader();
+  renderCats();
+  renderRecentes();
+  renderFiltros();
+  renderLista();
+  renderResumo();
+}
+
+// ── Enter para lançar ──────────────────────────────────────────────────────────
+document.getElementById('inputValor').addEventListener('keydown', e => {
+  if (e.key === 'Enter') document.getElementById('inputDesc').focus();
+});
+
+document.getElementById('inputDesc').addEventListener('keydown', e => {
+  if (e.key === 'Enter') adicionarGasto();
+});
+
+// ── Init ───────────────────────────────────────────────────────────────────────
+renderAll();
+</script>
+</body>
+</html>
